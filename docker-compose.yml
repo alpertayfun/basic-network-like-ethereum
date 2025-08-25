@@ -1,0 +1,50 @@
+version: "3.9"
+services:
+  node1:
+    build: .
+    container_name: minichain-node1
+    environment:
+      - DB_PATH=/data
+      - RPC_PORT=8545
+      - P2P_PORT=6001
+      - VALIDATOR=1
+      - PRIV_KEY=0x8f2a55949038a9610f50fb23b5883af3b4b4bfa7e1f8a7a7a9d5e4c7e9e7e3d4
+      - BLOCK_TIME_MS=4000
+    volumes:
+      - node1-data:/data
+    ports:
+      - "8545:8545"
+      - "6001:6001"
+
+  node2:
+    build: .
+    container_name: minichain-node2
+    environment:
+      - DB_PATH=/data
+      - RPC_PORT=8546
+      - P2P_PORT=6002
+      - PEERS=ws://node1:6001
+      - BLOCK_TIME_MS=4000
+    volumes:
+      - node2-data:/data
+    ports:
+      - "8546:8546"
+      - "6002:6002"
+    depends_on:
+      - node1
+
+  explorer:
+    build:
+      context: ./explorer
+    container_name: minichain-explorer
+    environment:
+      - NEXT_PUBLIC_RPC_URL=http://node1:8545
+    ports:
+      - "3000:3000"
+    depends_on:
+      - node1
+      - node2
+
+volumes:
+  node1-data:
+  node2-data:
